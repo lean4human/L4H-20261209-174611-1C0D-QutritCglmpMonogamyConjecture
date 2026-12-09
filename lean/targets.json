@@ -24,6 +24,30 @@
           "value": "这项猜想研究同一个三体态的各二体边缘态在独立选择测量设置时能否共享贝尔非局域性。原作者把猜想作为定理 3 的一个前提，用于检验对称可扩展性。"
         }
       },
+      "review": {
+        "boundary_cases": "The Bell bound is inclusive at two, and outcome offsets wrap modulo three. Density states of any rank are included in the hypotheses.",
+        "correspondence": {
+          "conclusion": "The frozen target states the at-most-one conjecture. Its first conjunct gives the two consequences of an AB violation and its second rules out simultaneous BC and AC violations.",
+          "correspondence": "The frozen definitions give the three partial traces, the ordered measurement roles and the maxima in the manuscript. The two Lean implications cover each possible pair of strict violations.",
+          "definitions": "Section II A, Eqs. (4)–(7), supplies the signed event expression, the Fourier and phase measurement family, Born probabilities, and the twelve-angle maximum.",
+          "hypotheses": "The joint state ranges over all positive semidefinite complex matrices of trace one on three qutrits. Each ordered marginal has a separate maximum over its angles.",
+          "reviewer": "site-review-a8F8TbiOv3QlSSfXBSgRi16jvoR2Jsvko3dJ1GOzeSs",
+          "scope": "The target registers the authors’ conjecture in their specified Fourier and diagonal-phase family, with one independent optimization per marginal.",
+          "source_statement": "The source is Section V of arXiv:1704.06516v2, PDF page 5. Its final paragraph states the at-most-one conjecture and displays Eq. (35) for AB."
+        },
+        "dependencies": "The frozen target imports Mathlib for matrices, finite indices, traces, real and complex operations, and IsGreatest. The separately cited TrureTuring result is used by the proposed disproof.",
+        "domains": "The state indices inhabit Fin 3 on each factor, with complex matrix entries. The angle domain is four copies of a real three-vector and Bell values are real.",
+        "evidence": {
+          "audit_sha256": "2dee5d46a01edd80909b4eec4af4ca5e08d7cb9b9beb5fb58c71f5493192c793",
+          "owner_pull_request": 1,
+          "proposal_sha256": "c478403ac7f07b0a570999aa3b6281f63d72e9c712133c05c901e1169c0ed811"
+        },
+        "nonvacuity": "A computational basis projector supplies an admissible joint state. The continuous, coordinatewise periodic Bell expression attains its maximum on a compact box for each marginal.",
+        "preparer": "site-publication-2ba3aca181b9ffc22ad849d2e37716d1e24ba3cb",
+        "reviewer": "site-review-a8F8TbiOv3QlSSfXBSgRi16jvoR2Jsvko3dJ1GOzeSs",
+        "source_sha256": "ca50d4406e88320dc0fda4ed7fb508ac81e3141eeeb3a6bc6f4a35f5cb5ca8da",
+        "target_digest": "a253c6bfba6f5cbbb313e5c7aef9480f9a95d694c7b54a5e5c9ddc59171cf5e8"
+      },
       "source": {
         "authors": [
           "Meenu Kumari",
@@ -36,7 +60,7 @@
         "revision": "2ba3aca181b9ffc22ad849d2e37716d1e24ba3cb",
         "sha256": "ca50d4406e88320dc0fda4ed7fb508ac81e3141eeeb3a6bc6f4a35f5cb5ca8da"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "a253c6bfba6f5cbbb313e5c7aef9480f9a95d694c7b54a5e5c9ddc59171cf5e8"
     }
   }
