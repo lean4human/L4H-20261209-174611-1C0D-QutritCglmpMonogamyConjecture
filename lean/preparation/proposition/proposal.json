@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Each local Hilbert space is $\\mathbb C^3$. The joint state is any positive semidefinite matrix $\\rho_{ABC}$ of trace one. Each Bell test has two settings on each of the two qutrits and outcomes in $\\mathbb Z/3\\mathbb Z$.",
+      "id": "density-state",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ ρ : CglmpQutritTriple, ρ.PosSemidef → ρ.trace = 1 →\n    ∀ bAB bBC bAC : ℝ,",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\rho_{AB}=\\operatorname{Tr}_C\\rho_{ABC},\\qquad\n\\rho_{BC}=\\operatorname{Tr}_A\\rho_{ABC},\\qquad\n\\rho_{AC}=\\operatorname{Tr}_B\\rho_{ABC}.\n$$",
+      "id": "ordered-marginals",
+      "lean_fragment": "noncomputable def cglmpMarginalAB (ρ : CglmpQutritTriple) : CglmpQutritPair :=\n  fun x y => ∑ c : Fin 3, ρ (x.1, x.2, c) (y.1, y.2, c)\n\nnoncomputable def cglmpMarginalBC (ρ : CglmpQutritTriple) : CglmpQutritPair :=\n  fun x y => ∑ a : Fin 3, ρ (a, x.1, x.2) (a, y.1, y.2)\n\nnoncomputable def cglmpMarginalAC (ρ : CglmpQutritTriple) : CglmpQutritPair :=\n  fun x y => ∑ b : Fin 3, ρ (x.1, b, x.2) (y.1, b, y.2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a reduced state $\\sigma$, use the first qutrit in its ordered pair for the $A$ settings and the second for the $B$ settings. For $j,r\\in\\{0,1,2\\}$ and $\\theta\\in\\mathbb R^3$, set\n\n$$\nF_{jr}=\\frac{\\exp(2\\pi\\mathrm{i}jr/3)}{\\sqrt{3}},\\qquad\nU(\\theta)=\\operatorname{diag}\\bigl(e^{-\\mathrm{i}\\theta(0)},e^{-\\mathrm{i}\\theta(1)},e^{-\\mathrm{i}\\theta(2)}\\bigr).\n$$\n\nApply $A_k=FU(\\phi_k)$ or $B_l=F^\\dagger U(\\varphi_l)$ with $k,l\\in\\{1,2\\}$ to the corresponding qutrit and measure in the computational basis. With $\\Pi_j=|j\\rangle\\langle j|$, the joint probability is",
+      "id": "measurement-family",
+      "lean_fragment": "noncomputable def cglmpAtAngles (ρ : CglmpQutritPair) (θ : CglmpQutritAngles) : ℝ :=\n  cglmpExpression ρ (cglmpFourier * cglmpPhase (θ.1 0)) (cglmpFourier * cglmpPhase (θ.1 1))\n    (cglmpFourierᴴ * cglmpPhase (θ.2 0)) (cglmpFourierᴴ * cglmpPhase (θ.2 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nP(A_k=j,B_l=r)=\\operatorname{tr}\\bigl[(\\Pi_j\\otimes\\Pi_r)(A_k\\otimes B_l)\\sigma(A_k^\\dagger\\otimes B_l^\\dagger)\\bigr].\n$$",
+      "id": "joint-probabilities",
+      "lean_fragment": "/-- The Born probability of one joint outcome, as in equation (6). -/\nnoncomputable def cglmpJointProb (ρ : CglmpQutritPair)\n    (A B : Matrix (Fin 3) (Fin 3) ℂ) (j k : Fin 3) : ℝ :=\n  (trace ((single j j 1 ⊗ₖ single k k 1) * (A ⊗ₖ B) * ρ * (Aᴴ ⊗ₖ Bᴴ))).re\n\nnoncomputable def cglmpEventProb (ρ : CglmpQutritPair)\n    (A B : Matrix (Fin 3) (Fin 3) ℂ) (E : Fin 3 → Fin 3 → Prop) [DecidableRel E] : ℝ :=\n  ∑ a, ∑ b, if E a b then cglmpJointProb ρ A B a b else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Sum the appropriate joint probabilities for each event, using arithmetic modulo $3$ on the outcomes. The expression in Eq. (4) is\n\n$$\n\\begin{aligned}\nI_3(\\sigma)={}&P(A_1=B_1)+P(B_1=A_2+1)+P(A_2=B_2)+P(B_2=A_1)\\\\\n&-P(A_1=B_1-1)-P(B_1=A_2)-P(A_2=B_2-1)-P(B_2=A_1-1).\n\\end{aligned}\n$$",
+      "id": "bell-expression",
+      "lean_fragment": "noncomputable def cglmpEventProb (ρ : CglmpQutritPair)\n    (A B : Matrix (Fin 3) (Fin 3) ℂ) (E : Fin 3 → Fin 3 → Prop) [DecidableRel E] : ℝ :=\n  ∑ a, ∑ b, if E a b then cglmpJointProb ρ A B a b else 0\n\n/-- Equation (4), with outcome arithmetic in Fin 3. -/\nnoncomputable def cglmpExpression (ρ : CglmpQutritPair)\n    (A₁ A₂ B₁ B₂ : Matrix (Fin 3) (Fin 3) ℂ) : ℝ :=\n  cglmpEventProb ρ A₁ B₁ (fun a b => a = b) +\n    cglmpEventProb ρ A₂ B₁ (fun a b => b = a + 1) +\n    cglmpEventProb ρ A₂ B₂ (fun a b => a = b) +\n    cglmpEventProb ρ A₁ B₂ (fun a b => b = a) -\n    cglmpEventProb ρ A₁ B₁ (fun a b => a = b - 1) -\n    cglmpEventProb ρ A₂ B₁ (fun a b => b = a) -\n    cglmpEventProb ρ A₂ B₂ (fun a b => a = b - 1) -\n    cglmpEventProb ρ A₁ B₂ (fun a b => b = a - 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Define the Bell value in Eq. (7) by\n\n$$\n\\mathcal B_{\\mathrm{CGLMP}}(\\sigma)=\\max_{\\phi_1,\\phi_2,\\varphi_1,\\varphi_2\\in\\mathbb R^3} I_3(\\sigma).\n$$\n\nWrite $b_{XY}=\\mathcal B_{\\mathrm{CGLMP}}(\\rho_{XY})$, with the maximum taken independently for each pair.",
+      "id": "independent-maxima",
+      "lean_fragment": "/-- The maximum over the twelve real angles in equation (7). -/\ndef IsQutritCglmpMaximum (ρ : CglmpQutritPair) (b : ℝ) : Prop :=\n  IsGreatest (Set.range (cglmpAtAngles ρ)) b",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $b_{XY}=\\mathcal B_{\\mathrm{CGLMP}}(\\rho_{XY})$, with the maximum taken independently for each pair. Is it true that for every $\\rho_{ABC}$, at most one of $b_{AB},b_{BC},b_{AC}$ is strictly greater than $2$? Equivalently, do the following two implications always hold? The first is Eq. (35).\n\n$$\n\\begin{aligned}\nb_{AB}>2&\\ \\Longrightarrow\\ b_{BC}\\le 2\\ \\text{ and }\\ b_{AC}\\le 2,\\\\\nb_{BC}>2&\\ \\Longrightarrow\\ b_{AC}\\le 2.\n\\end{aligned}\n$$",
+      "id": "monogamy-conjecture",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ ρ : CglmpQutritTriple, ρ.PosSemidef → ρ.trace = 1 →\n    ∀ bAB bBC bAC : ℝ,\n      IsQutritCglmpMaximum (cglmpMarginalAB ρ) bAB →\n      IsQutritCglmpMaximum (cglmpMarginalBC ρ) bBC →\n      IsQutritCglmpMaximum (cglmpMarginalAC ρ) bAC →\n      (2 < bAB → bBC ≤ 2 ∧ bAC ≤ 2) ∧ (2 < bBC → bAC ≤ 2)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-2ba3aca181b9ffc22ad849d2e37716d1e24ba3cb",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition formalizes the measured Bell value from Eqs. (4)–(7) and the complete at-most-one conjecture surrounding Eq. (35). The fixed TrureTuring theorem refutes its first implication.",
+      "credit": "Meenu Kumari, Shohini Ghose, and Robert B. Mann proposed the conjecture in their 2017 article. The fixed TrureTuring declaration CglmpMonogamyRefutation.result gives simultaneous AB and AC violations.",
+      "motivation": "The conjecture asks whether the pairwise marginals of one three-qutrit state can share Bell nonlocality when each marginal optimizes its own measurements. The authors proposed a connection to symmetric extendibility through Theorem 3.",
+      "statement": "Let $\\rho_{ABC}$ be any density matrix on $(\\mathbb C^3)^{\\otimes 3}$. Its reduced density matrices are\n\n$$\n\\rho_{AB}=\\operatorname{Tr}_C\\rho_{ABC},\\qquad\n\\rho_{BC}=\\operatorname{Tr}_A\\rho_{ABC},\\qquad\n\\rho_{AC}=\\operatorname{Tr}_B\\rho_{ABC}.\n$$\n\nFor a reduced state $\\sigma$, use the first qutrit in its ordered pair for the $A$ settings and the second for the $B$ settings. For $j,r\\in\\{0,1,2\\}$ and $\\theta\\in\\mathbb R^3$, set\n\n$$\nF_{jr}=\\frac{\\exp(2\\pi\\mathrm{i}jr/3)}{\\sqrt{3}},\\qquad\nU(\\theta)=\\operatorname{diag}\\bigl(e^{-\\mathrm{i}\\theta(0)},e^{-\\mathrm{i}\\theta(1)},e^{-\\mathrm{i}\\theta(2)}\\bigr).\n$$\n\nApply $A_k=FU(\\phi_k)$ or $B_l=F^\\dagger U(\\varphi_l)$ with $k,l\\in\\{1,2\\}$ to the corresponding qutrit and measure in the computational basis. With $\\Pi_j=|j\\rangle\\langle j|$, the joint probability is\n\n$$\nP(A_k=j,B_l=r)=\\operatorname{tr}\\bigl[(\\Pi_j\\otimes\\Pi_r)(A_k\\otimes B_l)\\sigma(A_k^\\dagger\\otimes B_l^\\dagger)\\bigr].\n$$\n\nSum the appropriate joint probabilities for each event, using arithmetic modulo $3$ on the outcomes. The expression in Eq. (4) is\n\n$$\n\\begin{aligned}\nI_3(\\sigma)={}&P(A_1=B_1)+P(B_1=A_2+1)+P(A_2=B_2)+P(B_2=A_1)\\\\\n&-P(A_1=B_1-1)-P(B_1=A_2)-P(A_2=B_2-1)-P(B_2=A_1-1).\n\\end{aligned}\n$$\n\nDefine the Bell value in Eq. (7) by\n\n$$\n\\mathcal B_{\\mathrm{CGLMP}}(\\sigma)=\\max_{\\phi_1,\\phi_2,\\varphi_1,\\varphi_2\\in\\mathbb R^3} I_3(\\sigma).\n$$\n\nWrite $b_{XY}=\\mathcal B_{\\mathrm{CGLMP}}(\\rho_{XY})$, with the maximum taken independently for each pair. Is it true that for every $\\rho_{ABC}$, at most one of $b_{AB},b_{BC},b_{AC}$ is strictly greater than $2$? Equivalently, do the following two implications always hold? The first is Eq. (35).\n\n$$\n\\begin{aligned}\nb_{AB}>2&\\ \\Longrightarrow\\ b_{BC}\\le 2\\ \\text{ and }\\ b_{AC}\\le 2,\\\\\nb_{BC}>2&\\ \\Longrightarrow\\ b_{AC}\\le 2.\n\\end{aligned}\n$$",
+      "title": "Kumari–Ghose–Mann monogamy conjecture for the qutrit Collins–Gisin–Linden–Massar–Popescu inequality"
+    },
+    "zh": {
+      "contribution": "冻结命题形式化了式 (4) 至 (7) 定义的贝尔值，以及式 (35) 前后提出的完整独占性猜想。固定的 TrureTuring 定理否证其中第一个蕴含。",
+      "credit": "Meenu Kumari、Shohini Ghose 和 Robert B. Mann 在 2017 年论文中提出该猜想。已登记的 TrureTuring 定理 CglmpMonogamyRefutation.result 给出 AB 和 AC 同时违反的反例。",
+      "motivation": "猜想追问同一个三能级三体态的各二体约化态，在分别优化测量设置时能否共同违反贝尔不等式。原作者提出将该猜想和定理 3 一起用于判断对称可扩展性。",
+      "statement": "设 $\\rho_{ABC}$ 是 $(\\mathbb C^3)^{\\otimes 3}$ 上的任意密度矩阵。它的三个约化密度矩阵为\n\n$$\n\\rho_{AB}=\\operatorname{Tr}_C\\rho_{ABC},\\qquad\n\\rho_{BC}=\\operatorname{Tr}_A\\rho_{ABC},\\qquad\n\\rho_{AC}=\\operatorname{Tr}_B\\rho_{ABC}.\n$$\n\n对约化态 $\\sigma$，有序系统对中的第一个系统采用 $A$ 设置，第二个系统采用 $B$ 设置。对 $j,r\\in\\{0,1,2\\}$ 与 $\\theta\\in\\mathbb R^3$，定义\n\n$$\nF_{jr}=\\frac{\\exp(2\\pi\\mathrm{i}jr/3)}{\\sqrt{3}},\\qquad\nU(\\theta)=\\operatorname{diag}\\bigl(e^{-\\mathrm{i}\\theta(0)},e^{-\\mathrm{i}\\theta(1)},e^{-\\mathrm{i}\\theta(2)}\\bigr).\n$$\n\n令 $k,l\\in\\{1,2\\}$。对相应系统施加 $A_k=FU(\\phi_k)$ 或 $B_l=F^\\dagger U(\\varphi_l)$，随后在计算基下测量。记 $\\Pi_j=|j\\rangle\\langle j|$，则联合概率为\n\n$$\nP(A_k=j,B_l=r)=\\operatorname{tr}\\bigl[(\\Pi_j\\otimes\\Pi_r)(A_k\\otimes B_l)\\sigma(A_k^\\dagger\\otimes B_l^\\dagger)\\bigr].\n$$\n\n对满足相应事件的联合结果求和，结果的加减均按模 $3$ 运算。式 (4) 的表达式为\n\n$$\n\\begin{aligned}\nI_3(\\sigma)={}&P(A_1=B_1)+P(B_1=A_2+1)+P(A_2=B_2)+P(B_2=A_1)\\\\\n&-P(A_1=B_1-1)-P(B_1=A_2)-P(A_2=B_2-1)-P(B_2=A_1-1).\n\\end{aligned}\n$$\n\n按式 (7) 定义贝尔值\n\n$$\n\\mathcal B_{\\mathrm{CGLMP}}(\\sigma)=\\max_{\\phi_1,\\phi_2,\\varphi_1,\\varphi_2\\in\\mathbb R^3} I_3(\\sigma).\n$$\n\n记 $b_{XY}=\\mathcal B_{\\mathrm{CGLMP}}(\\rho_{XY})$，分别对每个系统对独立取最大值。对任意 $\\rho_{ABC}$，$b_{AB},b_{BC},b_{AC}$ 是否至多有一个严格大于 $2$？等价地，以下两个蕴含是否恒成立？其中第一个是式 (35)。\n\n$$\n\\begin{aligned}\nb_{AB}>2&\\ \\Longrightarrow\\ b_{BC}\\le 2\\ \\text{ 且 }\\ b_{AC}\\le 2,\\\\\nb_{BC}>2&\\ \\Longrightarrow\\ b_{AC}\\le 2.\n\\end{aligned}\n$$",
+      "title": "Kumari、Ghose 与 Mann 的三能级 Collins–Gisin–Linden–Massar–Popescu 不等式独占性猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-174611-1C0D-QutritCglmpMonogamyConjecture",
+  "review_scope": {
+    "boundary_cases": "The Bell bound is inclusive at two, and outcome offsets wrap modulo three. Density states of any rank are included in the hypotheses.",
+    "correspondence": {
+      "conclusion": "The frozen target states the at-most-one conjecture. Its first conjunct gives the two consequences of an AB violation and its second rules out simultaneous BC and AC violations.",
+      "correspondence": "The frozen definitions give the three partial traces, the ordered measurement roles and the maxima in the manuscript. The two Lean implications cover each possible pair of strict violations.",
+      "definitions": "Section II A, Eqs. (4)–(7), supplies the signed event expression, the Fourier and phase measurement family, Born probabilities, and the twelve-angle maximum.",
+      "hypotheses": "The joint state ranges over all positive semidefinite complex matrices of trace one on three qutrits. Each ordered marginal has a separate maximum over its angles.",
+      "reviewer": "site-review-a8F8TbiOv3QlSSfXBSgRi16jvoR2Jsvko3dJ1GOzeSs",
+      "scope": "The target registers the authors’ conjecture in their specified Fourier and diagonal-phase family, with one independent optimization per marginal.",
+      "source_statement": "The source is Section V of arXiv:1704.06516v2, PDF page 5. Its final paragraph states the at-most-one conjecture and displays Eq. (35) for AB."
+    },
+    "dependencies": "The frozen target imports Mathlib for matrices, finite indices, traces, real and complex operations, and IsGreatest. The separately cited TrureTuring result is used by the proposed disproof.",
+    "domains": "The state indices inhabit Fin 3 on each factor, with complex matrix entries. The angle domain is four copies of a real three-vector and Bell values are real.",
+    "nonvacuity": "A computational basis projector supplies an admissible joint state. The continuous, coordinatewise periodic Bell expression attains its maximum on a compact box for each marginal.",
+    "preparer": "site-publication-2ba3aca181b9ffc22ad849d2e37716d1e24ba3cb",
+    "reviewer": "site-review-a8F8TbiOv3QlSSfXBSgRi16jvoR2Jsvko3dJ1GOzeSs",
+    "source_sha256": "ca50d4406e88320dc0fda4ed7fb508ac81e3141eeeb3a6bc6f4a35f5cb5ca8da",
+    "target_digest": "a253c6bfba6f5cbbb313e5c7aef9480f9a95d694c7b54a5e5c9ddc59171cf5e8"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Meenu Kumari",
+      "Shohini Ghose",
+      "Robert B. Mann"
+    ],
+    "locator": "Section V, final paragraph, PDF p. 5, Eq. (35) and the surrounding conjecture. “The CGLMP inequality for 2-qutrit states is monogamous”.",
+    "path": "README.md",
+    "prior_credit": "Kumari, Ghose, and Mann proposed the conjecture following the numerical examples in Figs. 1–3. The frozen TrureTuring declaration D5.S3.Quantum.Entanglement.CglmpMonogamyRefutation.result at commit 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5 gives a state with simultaneous violations on AB and AC, refuting Eq. (35) and hence the full conjecture.",
+    "revision": "2ba3aca181b9ffc22ad849d2e37716d1e24ba3cb",
+    "sha256": "ca50d4406e88320dc0fda4ed7fb508ac81e3141eeeb3a6bc6f4a35f5cb5ca8da"
+  },
+  "source_digest": "ca50d4406e88320dc0fda4ed7fb508ac81e3141eeeb3a6bc6f4a35f5cb5ca8da",
+  "sources": {
+    "README.md": {
+      "sha256": "ca50d4406e88320dc0fda4ed7fb508ac81e3141eeeb3a6bc6f4a35f5cb5ca8da"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped Kronecker ComplexOrder\n\nabbrev CglmpQutritPair := Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ\n\nabbrev CglmpQutritTriple :=\n  Matrix (Fin 3 × Fin 3 × Fin 3) (Fin 3 × Fin 3 × Fin 3) ℂ\n\nabbrev CglmpQutritAngles := (Fin 2 → Fin 3 → ℝ) × (Fin 2 → Fin 3 → ℝ)\n\nnoncomputable def cglmpRootOfUnity : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)\n\n/-- The three-dimensional discrete Fourier transform. -/\nnoncomputable def cglmpFourier : Matrix (Fin 3) (Fin 3) ℂ :=\n  fun j k => cglmpRootOfUnity ^ (j.val * k.val) / (Real.sqrt 3 : ℂ)\n\n/-- The diagonal phase matrix of equation (5). -/\nnoncomputable def cglmpPhase (φ : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℂ :=\n  diagonal fun j => Complex.exp (-(Complex.I * (φ j : ℂ)))\n\n/-- The Born probability of one joint outcome, as in equation (6). -/\nnoncomputable def cglmpJointProb (ρ : CglmpQutritPair)\n    (A B : Matrix (Fin 3) (Fin 3) ℂ) (j k : Fin 3) : ℝ :=\n  (trace ((single j j 1 ⊗ₖ single k k 1) * (A ⊗ₖ B) * ρ * (Aᴴ ⊗ₖ Bᴴ))).re\n\nnoncomputable def cglmpEventProb (ρ : CglmpQutritPair)\n    (A B : Matrix (Fin 3) (Fin 3) ℂ) (E : Fin 3 → Fin 3 → Prop) [DecidableRel E] : ℝ :=\n  ∑ a, ∑ b, if E a b then cglmpJointProb ρ A B a b else 0\n\n/-- Equation (4), with outcome arithmetic in Fin 3. -/\nnoncomputable def cglmpExpression (ρ : CglmpQutritPair)\n    (A₁ A₂ B₁ B₂ : Matrix (Fin 3) (Fin 3) ℂ) : ℝ :=\n  cglmpEventProb ρ A₁ B₁ (fun a b => a = b) +\n    cglmpEventProb ρ A₂ B₁ (fun a b => b = a + 1) +\n    cglmpEventProb ρ A₂ B₂ (fun a b => a = b) +\n    cglmpEventProb ρ A₁ B₂ (fun a b => b = a) -\n    cglmpEventProb ρ A₁ B₁ (fun a b => a = b - 1) -\n    cglmpEventProb ρ A₂ B₁ (fun a b => b = a) -\n    cglmpEventProb ρ A₂ B₂ (fun a b => a = b - 1) -\n    cglmpEventProb ρ A₁ B₂ (fun a b => b = a - 1)\n\nnoncomputable def cglmpAtAngles (ρ : CglmpQutritPair) (θ : CglmpQutritAngles) : ℝ :=\n  cglmpExpression ρ (cglmpFourier * cglmpPhase (θ.1 0)) (cglmpFourier * cglmpPhase (θ.1 1))\n    (cglmpFourierᴴ * cglmpPhase (θ.2 0)) (cglmpFourierᴴ * cglmpPhase (θ.2 1))\n\n/-- The maximum over the twelve real angles in equation (7). -/\ndef IsQutritCglmpMaximum (ρ : CglmpQutritPair) (b : ℝ) : Prop :=\n  IsGreatest (Set.range (cglmpAtAngles ρ)) b\n\nnoncomputable def cglmpMarginalAB (ρ : CglmpQutritTriple) : CglmpQutritPair :=\n  fun x y => ∑ c : Fin 3, ρ (x.1, x.2, c) (y.1, y.2, c)\n\nnoncomputable def cglmpMarginalBC (ρ : CglmpQutritTriple) : CglmpQutritPair :=\n  fun x y => ∑ a : Fin 3, ρ (a, x.1, x.2) (a, y.1, y.2)\n\nnoncomputable def cglmpMarginalAC (ρ : CglmpQutritTriple) : CglmpQutritPair :=\n  fun x y => ∑ b : Fin 3, ρ (x.1, b, x.2) (y.1, b, y.2)\n\n/-- The qutrit CGLMP monogamy conjecture in Section V, including equation (35). -/\ndef wishpool_target_prop : Prop :=\n  ∀ ρ : CglmpQutritTriple, ρ.PosSemidef → ρ.trace = 1 →\n    ∀ bAB bBC bAC : ℝ,\n      IsQutritCglmpMaximum (cglmpMarginalAB ρ) bAB →\n      IsQutritCglmpMaximum (cglmpMarginalBC ρ) bBC →\n      IsQutritCglmpMaximum (cglmpMarginalAC ρ) bAC →\n      (2 < bAB → bBC ≤ 2 ∧ bAC ≤ 2) ∧ (2 < bBC → bAC ≤ 2)\n",
+    "state": "preparing",
+    "target_digest": "a253c6bfba6f5cbbb313e5c7aef9480f9a95d694c7b54a5e5c9ddc59171cf5e8"
+  },
+  "target_id": "proposition"
+}

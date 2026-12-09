@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Rank-deficient matrices, including rank-one states, are permitted by positive semidefiniteness and trace one.",
+      "clause": "density-state",
+      "conclusion": "Every state that satisfies the density hypotheses enters the single conclusion about its three optimized marginals.",
+      "definitions": "CglmpQutritTriple is a complex matrix indexed on both sides by ordered triples of basis labels from Fin 3.",
+      "dependencies": "The state type and density predicates use Mathlib matrix definitions imported by the frozen Target.",
+      "hypotheses": "The two implications from positive semidefiniteness and trace one impose exactly the density matrix hypotheses.",
+      "nonvacuity": "The projector onto the computational basis vector indexed by (0, 0, 0) is a positive semidefinite trace-one state.",
+      "quantifiers": "The source quantifies over every three-qutrit density matrix, including pure and mixed states.",
+      "scope_and_credit": "Section V on PDF page 5 says any three-qutrit state. The figures give examples and motivate the authors’ conjecture.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The sums include basis labels 0, 1 and 2 in each omitted factor, including when the state has support only on one label.",
+      "clause": "ordered-marginals",
+      "conclusion": "The definitions yield exactly the three reduced density matrices named in the source and used as inputs to the Bell values.",
+      "definitions": "The AB, BC and AC reductions sum the two joint matrix entries with a common omitted coordinate in C, A and B respectively.",
+      "dependencies": "The finite diagonal-coordinate sums implement the partial traces directly through Mathlib matrices and finite sums.",
+      "hypotheses": "The tensor factors have the same dimension three, and the index order of each remaining pair is the order in its name.",
+      "nonvacuity": "Partial trace of the computational basis projector leaves a rank-one basis projector on each named pair.",
+      "quantifiers": "Each of the three reductions is formed for the same universally quantified joint state and for all output matrix entries.",
+      "scope_and_credit": "The three marginal names come from Section V. The frozen manuscript writes their usual partial-trace definitions explicitly.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The index values 0 and 1 of Fin 2 implement the paper’s setting labels 1 and 2. Zero and equal phase entries are allowed.",
+      "clause": "measurement-family",
+      "conclusion": "At a chosen pair of phase-vector families the code combines the four matrices in the order of the two Alice and two Bob settings.",
+      "definitions": "The Fourier matrix uses the positive exponential and normalization by square root of three. Each phase matrix is diagonal with exp of the negative imaginary phase.",
+      "dependencies": "The frozen Target defines the Fourier transform and diagonal phases using Mathlib complex exponential, matrix adjoint and multiplication.",
+      "hypotheses": "The first qutrit receives the Fourier matrix times its phase matrix. The second receives the inverse Fourier matrix times its phase matrix.",
+      "nonvacuity": "The all-zero angles are admissible and give the Fourier matrix on the first qutrit and its adjoint on the second.",
+      "quantifiers": "For each ordered pair, the two settings per party each have a freely chosen real phase vector with three entries.",
+      "scope_and_credit": "Section II A on PDF page 2 gives Eq. (5) and specifies a three-dimensional DFT and its inverse. The manuscript writes the conventional positive-root DFT explicitly.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The formula applies equally when either computational outcome lies at an endpoint or has zero probability in the reduced state.",
+      "clause": "joint-probabilities",
+      "conclusion": "The matrix singletons implement the projectors. Taking the real part agrees with the real Born trace of a reduced density matrix.",
+      "definitions": "The joint probability is the trace with the tensor of the two basis projectors on the left of the state conjugated by the tensor of the settings.",
+      "dependencies": "The formula uses the Mathlib trace, Kronecker product and adjoint. The event probability sums the Born probabilities of all satisfying outcomes.",
+      "hypotheses": "The computational basis runs through the three outcomes on each qutrit, and the reduced input is a density matrix.",
+      "nonvacuity": "Every two-setting choice and pair of outcomes has a defined Born probability, including for computational basis projectors.",
+      "quantifiers": "The Born formula is evaluated for every pair of basis outcomes for whichever two settings and reduced state are specified.",
+      "scope_and_credit": "Section II A on PDF page 2 gives the computational-basis measurement and the trace and event sum in Eq. (6).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The addition of one at outcome 2 returns 0, and subtraction of one at outcome 0 returns 2, as required for three cyclic outcomes.",
+      "clause": "bell-expression",
+      "conclusion": "The four additions followed by the four subtractions reproduce the CGLMP correlation function I₃ in Eq. (4).",
+      "definitions": "The first four relations are equality, b = a + 1, equality and equality. The subtracted four are a = b - 1, equality, a = b - 1 and b = a - 1.",
+      "dependencies": "cglmpExpression uses cglmpEventProb for each term, with the outcome addition and subtraction built into Mathlib Fin 3.",
+      "hypotheses": "The eight events use the ordered setting pairs (1,1), (2,1), (2,2), (1,2) in both groups. All outcome shifts are cyclic modulo three.",
+      "nonvacuity": "Each event relation has exactly three allowed joint outcome pairs on the three-by-three grid before probabilities are taken.",
+      "quantifiers": "For every fixed state and four settings, each event sums over all ordered outcome pairs satisfying its own relation.",
+      "scope_and_credit": "Equation (4) in Section II A fixes the signed terms. The three stated outcome labels and the three-term sums of Eq. (36) fix the cyclic convention.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An optimal angle tuple can occur at a periodic boundary, and multiple maximizing angle tuples still give a single greatest value.",
+      "clause": "independent-maxima",
+      "conclusion": "Each bAB, bBC and bAC is the unique greatest value of its own range and supplies the corresponding number in the conjecture.",
+      "definitions": "CglmpQutritAngles represents the four triples of phases and IsGreatest on the range requires an attained greatest Bell value.",
+      "dependencies": "The definitions of Set.range and IsGreatest are from Mathlib. Continuity and periodicity give attainment, also recorded in the fixed TrureTuring result.",
+      "hypotheses": "The range is taken over every phase choice from Eq. (5), with the reduced state fixed and the settings independent across marginals.",
+      "nonvacuity": "The angle domain has zero angles and each coordinate is periodic with period 2π. Continuity on the compact twelve-coordinate box ensures attainment.",
+      "quantifiers": "The maximum is over twelve real angles for one marginal at a time. Each of the three marginals has its own maximum hypothesis.",
+      "scope_and_credit": "Equation (7) on PDF page 2 defines the maximum of I₃. Section V uses this Bell value on each of the three reduced states.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A Bell value equal to two is within the local bound. Zero or one violations satisfy the two implications, and two or three violate them.",
+      "clause": "monogamy-conjecture",
+      "conclusion": "If AB violates then BC and AC are bounded above by two. If BC violates then AC is bounded above by two. This is exactly the at-most-one condition.",
+      "definitions": "The Bell violation predicate is strict comparison with two. The two Lean conjuncts encode the three exclusions between pairs of violations.",
+      "dependencies": "The conjecture uses the three partial traces and Bell definitions in Target. Its separate disproof projects the first conjunct and invokes the fixed upstream result.",
+      "hypotheses": "The joint state is a positive semidefinite trace-one three-qutrit matrix and each named Bell value uses Eq. (7) on its corresponding marginal.",
+      "nonvacuity": "Density states exist and all three angle maxima are attained. The archived result has an admissible state with simultaneous AB and AC violations.",
+      "quantifiers": "All three real Bell values are universally quantified under the separate hypotheses that they achieve the maxima for the same joint state.",
+      "scope_and_credit": "Kumari, Ghose and Mann proposed the full at-most-one claim in Section V on PDF page 5. Equation (35) is its AB implication and TrureTuring refutes that implication.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "c478403ac7f07b0a570999aa3b6281f63d72e9c712133c05c901e1169c0ed811",
+  "repository": "lean4human/L4H-20261209-174611-1C0D-QutritCglmpMonogamyConjecture",
+  "reviewer_operation": "site-review-a8F8TbiOv3QlSSfXBSgRi16jvoR2Jsvko3dJ1GOzeSs",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The clauses account for the state domain, three ordered partial traces, the setting family, the Born rule, all eight event terms and their modulo-three shifts, and the separate angle maximum of each marginal. Section V states the complete at-most-one condition in words and gives Eq. (35) as its AB case. The frozen conjunction captures every pair of simultaneous violations, keeping the full universal scope and the strict bound at two. The authors’ separate discussion of symmetric extendibility supplies motivation for this conjecture.",
+  "source_digest": "ca50d4406e88320dc0fda4ed7fb508ac81e3141eeeb3a6bc6f4a35f5cb5ca8da",
+  "target_id": "proposition"
+}
